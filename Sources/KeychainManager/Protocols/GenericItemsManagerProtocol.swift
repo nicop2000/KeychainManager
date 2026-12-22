@@ -12,6 +12,7 @@ public protocol GenericItemsManagerProtocol {
     func fetchItem<T: Decodable>(
         key: String,
         accessLevel: KeychainItemAccessLevel?,
+        synchronize: Bool?,
         attributes: ItemAttributes?) throws -> T
     func updateItemData<T: Encodable>(
         with item: T,
@@ -22,6 +23,7 @@ public protocol GenericItemsManagerProtocol {
     func deleteItem(
         key: String,
         accessLevel: KeychainItemAccessLevel?,
+        synchronize: Bool?,
         attributes: ItemAttributes?) throws
     func allKeys() -> Set<String>
     func deleteAllFromKeychain() throws
@@ -40,7 +42,7 @@ public extension GenericItemsManagerProtocol {
     func fetchItem<T: Decodable>(
         key: String,
         accessLevel: KeychainItemAccessLevel?) throws -> T {
-            try fetchItem(key: key, accessLevel: accessLevel, attributes: nil)
+            try fetchItem(key: key, accessLevel: accessLevel, synchronize: nil, attributes: nil)
         }
     
     func updateItemData<T: Encodable>(
@@ -54,6 +56,6 @@ public extension GenericItemsManagerProtocol {
     func deleteItem(
         key: String,
         accessLevel: KeychainItemAccessLevel?) throws {
-            try deleteItem(key: key, accessLevel: accessLevel, attributes: nil)
+            try deleteItem(key: key, accessLevel: accessLevel, synchronize: nil, attributes: nil)
         }
 }

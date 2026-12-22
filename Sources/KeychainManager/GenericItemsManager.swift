@@ -81,6 +81,7 @@ public final class GenericItemsManager: GenericItemsManagerProtocol {
                             with: item,
                             key: key,
                             accessLevel: accessLevel,
+                            synchronize: synchronize,
                             attributes: attributes
                         )
                     } catch let updateError {
@@ -88,7 +89,7 @@ public final class GenericItemsManager: GenericItemsManagerProtocol {
                            keychainError == .itemNotFound,
                            !isRetrying {
                             // Delete and retry saving one time only
-                            try self.deleteItem(key: key)
+                            try self.deleteItem(key: key, synchronize: synchronize)
                             try self.saveItem(
                                 item: item,
                                 key: key,
@@ -108,13 +109,14 @@ public final class GenericItemsManager: GenericItemsManagerProtocol {
             }
         }
 
+    /// - Parameter synchronize: `true` reads only the iCloud copy, `false` only the local copy, `nil` whichever exists.
     public func fetchItem<T: Decodable>(
         key: String,
         accessLevel: KeychainItemAccessLevel? = nil,
+        synchronize: Bool? = nil,
         attributes: ItemAttributes? = nil) throws -> T {
-            let access = accessLevel ?? accessLevelFor(key: key) ?? .whenUnlocked
-            var query = buildQueryDict(key: key, attributes: attributes, accessLevel: access, synchronize: false)
-            query[kSecAttrSynchronizable as String] = kSecAttrSynchronizableAny
+            var query = buildQueryDict(key: key, attributes: attributes, accessLevel: accessLevel, synchronize: false)
+            query[kSecAttrSynchronizable as String] = synchronizableValue(for: synchronize)
             query[kSecReturnAttributes as String] = true
             query[kSecReturnData as String] = true
 
@@ -158,27 +160,31 @@ public final class GenericItemsManager: GenericItemsManagerProtocol {
             }
         }
 
+    /// - Parameter synchronize: `true` deletes only the iCloud copy, `false` only the local copy, `nil` every copy.
     public func deleteItem(
         key: String,
         accessLevel: KeychainItemAccessLevel? = nil,
+        synchronize: Bool? = nil,
         attributes: ItemAttributes? = nil) throws
     {
         var query = buildQueryDict(
             key: key,
             attributes: attributes,
-            accessLevel: accessLevel ?? accessLevelFor(key: key),
+            accessLevel: accessLevel,
             synchronize: false
         )
-        let attributes = getAttributesFor(key: key)
-        if let attributes {
-            for (key, value) in attributes {
-                query[key as String] = value
-            }
-        }
-        query[kSecAttrSynchronizable as String] = kSecAttrSynchronizableAny
+        query[kSecAttrSynchronizable as String] = synchronizableValue(for: synchronize)
         let result = SecItemDelete(query as CFDictionary)
         if result != errSecSuccess {
             throw KeychainError.convert(result)
+        }
+    }
+
+    private func synchronizableValue(for synchronize: Bool?) -> AnyObject {
+        switch synchronize {
+            case true?: return kCFBooleanTrue
+            case false?: return kCFBooleanFalse
+            case nil: return kSecAttrSynchronizableAny
         }
     }
 
