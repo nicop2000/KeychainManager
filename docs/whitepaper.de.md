@@ -158,9 +158,7 @@ Die neun Tests des Pakets decken die Mocks und einfache Eigenschaften ab. Einer 
 
 `Package.swift` nennt iOS 15 und macOS 11 als Mindestversionen und verwendet die Tools-Version 6.0. Der Compiler übersetzt das Paket im Sprachmodus Swift 6.
 
-Die drei Manager-Klassen sind nicht als `Sendable` markiert. Das Paket hat keine Sperren und sagt nichts über parallele Nutzung, und das mehrstufige Speichern ist nicht atomar. Die Mocks ändern ein Dictionary ohne Synchronisierung.
-
-Das betrifft vor allem biometrische Einträge. Hält eine `@MainActor`-Klasse einen `BiometricItemsManager` als Eigenschaft und wartet auf `fetchItem`, lehnt der Swift-6-Modus den Aufruf ab. Die Meldung lautet "sending 'self.items' risks causing data races". Wir haben das mit Swift 6.4.4 nachgestellt. Erzeugst du den Manager in der Methode selbst, lässt sich der Code übersetzen.
+`BiometricItemsManager` ist als `Sendable` markiert und hält nur unveränderliche Werte. Eine `@MainActor`-Klasse kann ihn deshalb als Eigenschaft halten und auf `fetchItem` warten. `KeychainManager` und `GenericItemsManager` sind nicht als `Sendable` markiert. Das Paket hat keine Sperren und sagt nichts über parallele Nutzung, und das mehrstufige Speichern ist nicht atomar. Die Mocks ändern ein Dictionary ohne Synchronisierung.
 
 Alle Operationen auf generischen Einträgen sind synchron. Die Systemfunktionen blockieren den aufrufenden Thread und können die Oberfläche anhalten, wenn du sie im Hauptthread aufrufst [14][19].
 

@@ -158,9 +158,7 @@ The package's nine tests cover the mocks and simple properties. One of them asks
 
 `Package.swift` names iOS 15 and macOS 11 as minimum versions and uses tools version 6.0. The compiler builds the package in Swift 6 language mode.
 
-The three manager classes are not marked `Sendable`. The package has no locks and makes no statement about parallel use, and its multi-step save is not atomic. The mocks change a dictionary without synchronization.
-
-This affects biometric items in particular. If a `@MainActor` class stores a `BiometricItemsManager` as a property and awaits `fetchItem`, Swift 6 mode rejects the call with "sending 'self.items' risks causing data races". We reproduced this with Swift 6.4.4. Creating the manager inside the method compiles.
+`BiometricItemsManager` is marked `Sendable` and holds only immutable values, so a `@MainActor` class can store it as a property and await `fetchItem`. `KeychainManager` and `GenericItemsManager` are not marked `Sendable`. The package has no locks and makes no statement about parallel use, and its multi-step save is not atomic. The mocks change a dictionary without synchronization.
 
 All generic operations are synchronous. The system functions block the calling thread and can stall the user interface if called from the main thread [14][19].
 
