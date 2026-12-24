@@ -7,7 +7,7 @@ import Security
 ///
 /// Give it a service name of its own: listing or wiping the generic items of the same service
 /// would otherwise run into items that need a match to be read.
-public final class BiometricItemsManager: BiometricItemsManagerProtocol {
+public final class BiometricItemsManager: BiometricItemsManagerProtocol, Sendable {
 
     public let serviceName: String
     public let accessGroup: String?

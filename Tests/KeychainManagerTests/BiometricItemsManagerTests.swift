@@ -46,3 +46,12 @@ final class BiometricItemsManagerTests: XCTestCase {
         XCTAssertNoThrow(try items.deleteItem(key: "unused"))
     }
 }
+
+@MainActor
+private final class MainActorOwner {
+    let items = BiometricItemsManager(serviceName: "BiometricItemsManagerTests")
+
+    func fetch() async throws -> String {
+        try await items.fetchItem(key: "unused", reason: "")
+    }
+}
