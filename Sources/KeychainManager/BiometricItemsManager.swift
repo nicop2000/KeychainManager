@@ -45,9 +45,14 @@ public final class BiometricItemsManager: BiometricItemsManagerProtocol, Sendabl
     }
 
     public func fetchItem<T: Decodable>(key: String, reason: String) async throws -> T {
+        try await fetchItem(key: key, reason: reason, context: LAContext())
+    }
+
+    /// Asks in the given context. On macOS, one that belongs to an `LAAuthenticationView` waits for the finger
+    /// in that view and brings up no dialog. A context asks once: take a new one for every call.
+    public func fetchItem<T: Decodable>(key: String, reason: String, context: LAContext) async throws -> T {
         // The match is checked here first and the same context then opens the item, so there is one prompt.
         // The keychain's own check is what protects the item on a device; the simulator does not enforce it.
-        let context = LAContext()
         do {
             guard try await context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) else {
                 throw KeychainError.authFailed
