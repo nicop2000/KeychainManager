@@ -43,7 +43,11 @@ final class BiometricItemsManagerTests: XCTestCase {
         let items = BiometricItemsManager(serviceName: "BiometricItemsManagerTests")
 
         XCTAssertFalse(items.hasItem(key: "unused"))
-        XCTAssertNoThrow(try items.deleteItem(key: "unused"))
+        do {
+            try items.deleteItem(key: "unused")
+        } catch KeychainError.missingEntitlement {
+            throw XCTSkip("The data protection keychain is open to signed apps only")
+        }
     }
 }
 

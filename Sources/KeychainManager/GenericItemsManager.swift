@@ -1,5 +1,8 @@
 import Foundation
 
+/// Every query names the data protection keychain. It is the only one iOS has, but on macOS a query that does
+/// not name it goes to the file based keychain, which knows neither access levels nor access groups.
+/// The app has to be signed with a provisioning profile there.
 public final class GenericItemsManager: GenericItemsManagerProtocol {
 
     public let serviceName: String
@@ -19,6 +22,7 @@ public final class GenericItemsManager: GenericItemsManagerProtocol {
                 kSecAttrService as String: serviceName as AnyObject,
                 kSecAttrAccount as String: key as AnyObject,
                 kSecClass as String: ItemType.generic.rawValue,
+                kSecUseDataProtectionKeychain as String: kCFBooleanTrue!,
             ]
             if let accessGroup {
                 query[kSecAttrAccessGroup as String] = accessGroup
@@ -194,6 +198,7 @@ public final class GenericItemsManager: GenericItemsManagerProtocol {
             for bool in [true, false] {
                 var query: KeychainDict = [
                     kSecAttrService as String: serviceName as AnyObject,
+                    kSecUseDataProtectionKeychain as String: kCFBooleanTrue!,
                     kSecReturnAttributes as String: kCFBooleanTrue!,
                     kSecClass as String: ItemType.generic.rawValue,
                     kSecMatchLimit as String: kSecMatchLimitAll,
@@ -225,6 +230,7 @@ public final class GenericItemsManager: GenericItemsManagerProtocol {
     public func deleteAllFromKeychain() throws {
         var query: KeychainDict = [kSecClass as String: ItemType.generic.rawValue,
                      kSecAttrSynchronizable as String: kSecAttrSynchronizableAny,
+                     kSecUseDataProtectionKeychain as String: kCFBooleanTrue!,
                      kSecAttrService as String: serviceName as AnyObject]
         if let accessGroup {
             query[kSecAttrAccessGroup as String] = accessGroup
@@ -245,6 +251,7 @@ public final class GenericItemsManager: GenericItemsManagerProtocol {
             for bool in [true, false] {
                 var query: KeychainDict = [
                     kSecAttrService as String: serviceName as AnyObject,
+                    kSecUseDataProtectionKeychain as String: kCFBooleanTrue!,
                     kSecReturnAttributes as String: kCFBooleanTrue!,
                     kSecClass as String: ItemType.generic.rawValue,
                     kSecMatchLimit as String: kSecMatchLimitOne,

@@ -84,6 +84,7 @@ public final class BiometricItemsManager: BiometricItemsManagerProtocol, Sendabl
             kSecAttrService as String: serviceName,
             kSecAttrAccount as String: key,
             kSecAttrSynchronizable as String: false,
+            kSecUseDataProtectionKeychain as String: true,
         ]
         if let accessGroup {
             query[kSecAttrAccessGroup as String] = accessGroup
